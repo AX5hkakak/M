@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملوكتي ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #2b0614 0%, #5c0f2b 45%, #8b1e46 100%);
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* شاشة القفل بالباسورد */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #6b1334, #230410 85%);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.05);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 192, 217, 0.25);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .lock-icon {
+      font-size: 52px;
+      margin-bottom: 12px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .lock-card h1 {
+      font-size: 28px;
+      color: #ffd6e5;
+      margin-bottom: 8px;
+    }
+
+    .lock-card p {
+      font-size: 14px;
+      color: #f7c2d6;
+      margin-bottom: 22px;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 182, 210, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 17px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .pass-input::placeholder {
+      color: rgba(255, 220, 233, 0.65);
+    }
+
+    .pass-input:focus {
+      border-color: #ff7aa8;
+      box-shadow: 0 0 0 4px rgba(255, 122, 168, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff4d8d, #ff85b3);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 77, 141, 0.38);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(255, 77, 141, 0.5);
+    }
+
+    .error-msg {
+      color: #ff9ebb;
+      font-size: 13px;
+      min-height: 22px;
+      margin-top: 10px;
+    }
+
+    .hint-btn {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #ffd1e2;
+      font-size: 12.5px;
+      text-decoration: underline;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    /* الورود المتساقطة */
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      font-size: 22px;
+      animation: fall linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-40px) rotate(0deg) translateX(0);
+      }
+      50% {
+        transform: translateY(50vh) rotate(180deg) translateX(25px);
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg) translateX(-20px);
+      }
+    }
+
+    /* المحتوى الرئيسي */
+    #main-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 18px 80px;
+      display: none;
+    }
+
+    #main-content.visible {
+      display: block;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero-header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 200, 220, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #ffe2ed;
+      margin-bottom: 12px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(30px, 6vw, 46px);
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .letter-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 205, 224, 0.28);
+      backdrop-filter: blur(12px);
+      border-radius: 26px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      line-height: 2.05;
+      font-size: clamp(17px, 3.5vw, 21px);
+      color: #fff5f8;
+      text-align: center;
+    }
+
+    .section-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 195, 218, 0.22);
+      border-radius: 26px;
+      padding: 24px 20px;
+      margin-bottom: 26px;
+      text-align: center;
+    }
+
+    .section-card h2 {
+      font-size: 22px;
+      color: #ffd6e6;
+      margin-bottom: 8px;
+    }
+
+    .section-card p.sub {
+      font-size: 14px;
+      color: #f8c8da;
+      margin-bottom: 18px;
+    }
+
+    /* بوكيه الورود التفاعلي */
+    .roses-bouquet {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .rose-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 185, 212, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 34px;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.25s;
+    }
+
+    .rose-btn:hover {
+      transform: scale(1.15) rotate(8deg);
+      background: rgba(255, 110, 160, 0.28);
+    }
+
+    .rose-message {
+      min-height: 34px;
+      font-size: 15px;
+      color: #ffe3ee;
+      font-weight: 600;
+      padding: 6px 12px;
+    }
+
+    /* علبة الشوكولاتة */
+    .choco-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 14px;
+      background: rgba(42, 11, 20, 0.55);
+      border: 2px dashed rgba(255, 190, 215, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .choco-piece {
+      background: linear-gradient(145deg, #5a2514, #341107);
+      border: 1px solid rgba(255, 210, 185, 0.25);
+      border-radius: 18px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .choco-piece:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .choco-piece.eaten {
+      opacity: 0.65;
+      border-color: #ff9ec4;
+    }
+
+    .choco-emoji {
+      font-size: 30px;
+    }
+
+    .choco-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffe8dc;
+    }
+
+    .choco-note {
+      min-height: 36px;
+      font-size: 15px;
+      color: #ffd9e8;
+      font-weight: 600;
+    }
+
+    /* أزرار الصلح */
+    .forgive-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .btn-forgive {
+      padding: 12px 24px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #ff4d8d, #ff85b3);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .btn-forgive:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-still-mad {
+      padding: 12px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 200, 220, 0.4);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffd7e6;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .forgive-result {
+      margin-top: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      min-height: 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الورود المتساقطة -->
+  <div class="petals-layer" id="petals-layer"></div>
+
+  <!-- شاشة الباسورد -->
+  <section id="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔐🌹</div>
+      <h1>ملوكتي</h1>
+      <p>المكان ده معمول مخصوص علشانك.. اكتب الباسورد علشان تفتح</p>
+      <input type="password" id="password-input" class="pass-input" placeholder="اكتب الباسورد هنا..." autocomplete="off" />
+      <button class="btn-primary" onclick="checkPassword()">افتح قلب ملوكتي ❤️</button>
+      <div class="error-msg" id="error-msg"></div>
+      <button class="hint-btn" onclick="showHint()">محتاج تلميح؟</button>
+    </div>
+  </section>
+
+  <!-- محتوى الموقع -->
+  <main id="main-content">
+    <header class="hero-header">
+      <div class="badge">✨ خاص جداً لـ ملوكتي ✨</div>
+      <h1>يا نور عيني وقلبي 🌹🍫</h1>
+    </header>
+
+    <!-- الرسالة الأساسية -->
+    <section class="letter-box">
+      <p>
+        اوعي تزعلي ي ي نور عيني حقك عليا من اي حاجه تزعلك ي ثاااحبي متزعليييش زعلك ده ب الدنيا و مافيها و يعم جبتلك شوكلاته اهوو علشان بس متزعلش و ورد كمان
+        <br><br>
+        <strong>بحبك ملوكتيييي ❤️🌹🍫</strong>
+      </p>
+    </section>
+
+    <!-- بوكيه الورود -->
+    <section class="section-card">
+      <h2>🌹 ورد لعيونك</h2>
+      <p class="sub">دوسي على أي وردة علشان تشوفي فيها إيه ليكي</p>
+      <div class="roses-bouquet">
+        <button class="rose-btn" onclick="pickRose(0)">🌹</button>
+        <button class="rose-btn" onclick="pickRose(1)">🌷</button>
+        <button class="rose-btn" onclick="pickRose(2)">🌹</button>
+        <button class="rose-btn" onclick="pickRose(3)">🌺</button>
+        <button class="rose-btn" onclick="pickRose(4)">🌹</button>
+      </div>
+      <div class="rose-message" id="rose-message">اختاري وردة من البوكيه...</div>
+    </section>
+
+    <!-- علبة الشوكولاتة -->
+    <section class="section-card">
+      <h2>🍫 علبة الشوكولاتة بتاعتك</h2>
+      <p class="sub">كل قطعة شوكولاتة جبتها علشان تضحكي وتنسي أي زعل</p>
+      <div class="choco-box">
+        <div class="choco-piece" onclick="eatChoco(this, 'شوكولاتة بالحليب: ضحكتك أحلى من أي حاجة في الدنيا 🍫✨')">
+          <span class="choco-emoji">🍫</span>
+          <span class="choco-name">بالحليب</span>
+        </div>
+        <div class="choco-piece" onclick="eatChoco(this, 'شوكولاتة كراميل: يا ثاااحبي أنا من غيرك ولا حاجة 🍯💕')">
+          <span class="choco-emoji">🍬</span>
+          <span class="choco-name">كراميل</span>
+        </div>
+        <div class="choco-piece" onclick="eatChoco(this, 'شوكولاتة فراولة: زعلك غالي أوي ومش مستاهل أبداً 🍓❤️')">
+          <span class="choco-emoji">🍓</span>
+          <span class="choco-name">فراولة</span>
+        </div>
+        <div class="choco-piece" onclick="eatChoco(this, 'شوكولاتة بندق: حقك عليا يا نور عيني لو زعلتك في يوم 🌰🌹')">
+          <span class="choco-emoji">🤎</span>
+          <span class="choco-name">بندق</span>
+        </div>
+        <div class="choco-piece" onclick="eatChoco(this, 'ترافل شوكولاتة: بحبك ملوكتيييي قد البحر واللي فيه 💖🍫')">
+          <span class="choco-emoji">🧁</span>
+          <span class="choco-name">ترافل</span>
+        </div>
+        <div class="choco-piece" onclick="eatChoco(this, 'شوكولاتة بيضاء: يلا بقى اضحكي علشان خاطري 😊✨')">
+          <span class="choco-emoji">🤍</span>
+          <span class="choco-name">بيضاء</span>
+        </div>
+      </div>
+      <div class="choco-note" id="choco-note">دوسي على أي شوكولاتة علشان تدوقيها...</div>
+    </section>
+
+    <!-- قسم الصلح -->
+    <section class="section-card">
+      <h2>💖 ينفع نتصالح يا ملوكتي؟</h2>
+      <div class="forgive-actions">
+        <button class="btn-forgive" onclick="forgiveMe()">خلاص مش زعلانة ❤️🍫</button>
+        <button class="btn-still-mad" id="still-mad-btn" onmouseover="moveButton()" onclick="moveButton()">لسه زعلانة شوية 😒</button>
+      </div>
+      <div class="forgive-result" id="forgive-result"></div>
+    </section>
+  </main>
+
+  <script>
+    const validPasswords = ["ملوكتي", "ملوكه", "ملوكة", "1234"];
+
+    function checkPassword() {
+      const input = document.getElementById("password-input").value.trim();
+      const errorMsg = document.getElementById("error-msg");
+
+      if (validPasswords.includes(input)) {
+        errorMsg.textContent = "";
+        document.getElementById("lock-screen").classList.add("unlocked");
+        document.getElementById("main-content").classList.add("visible");
+        spawnBurstPetals(25);
+      } else {
+        errorMsg.textContent = "الباسورد مش مظبوط يا ملوكتي.. جربي تاني 💕";
+      }
+    }
+
+    document.getElementById("password-input").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") {
+        checkPassword();
+      }
+    });
+
+    function showHint() {
+      document.getElementById("error-msg").textContent = "تلميح: اسمك الجميل (ملوكتي) أو 1234 😉";
+    }
+
+    const roseMessages = [
+      "الوردة الأولى: إنتِ أجمل وردة في حياتي كلها 🌹",
+      "الوردة الثانية: متزعليش أبداً علشان خاطري 🌷",
+      "الوردة الثالثة: كل ورد الدنيا فداكي يا نور عيني ❤️",
+      "الوردة الرابعة: وجودك بيخلي يومي منور 🌺",
+      "الوردة الخامسة: بحبك ملوكتيييي من كل قلبي 💕"
+    ];
+
+    function pickRose(index) {
+      document.getElementById("rose-message").textContent = roseMessages[index];
+      spawnBurstPetals(12);
+    }
+
+    function eatChoco(el, text) {
+      el.classList.add("eaten");
+      document.getElementById("choco-note").textContent = text;
+      spawnBurstPetals(8);
+    }
+
+    function forgiveMe() {
+      document.getElementById("forgive-result").textContent =
+        "أحلى خبر في الدنيا! ربنا يخليكي ليا يا ملوكتي وميحرمنيش من ضحكتك أبداً 🌹🍫❤️";
+      spawnBurstPetals(35);
+    }
+
+    function moveButton() {
+      const btn = document.getElementById("still-mad-btn");
+      const x = (Math.random() - 0.5) * 140;
+      const y = (Math.random() - 0.5) * 60;
+      btn.style.transform = `translate(${x}px, ${y}px)`;
+      document.getElementById("forgive-result").textContent =
+        "الزرار بيهرب بنفسه علشان عارف إنك مش بتقدري تزعلي مني 😉🍫";
+    }
+
+    function createContinuousPetal() {
+      const layer = document.getElementById("petals-layer");
+      const petal = document.createElement("div");
+      const icons = ["🌹", "🌸", "🌷", "💖", "🍫"];
+      petal.className = "petal";
+      petal.textContent = icons[Math.floor(Math.random() * icons.length)];
+      petal.style.left = Math.random() * 100 + "vw";
+      petal.style.animationDuration = (5 + Math.random() * 6) + "s";
+      petal.style.fontSize = (18 + Math.random() * 14) + "px";
+      layer.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, 11000);
+    }
+
+    function spawnBurstPetals(count) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(createContinuousPetal, i * 70);
+      }
+    }
+
+    setInterval(createContinuousPetal, 500);
+  </script>
+</body>
+</html>
